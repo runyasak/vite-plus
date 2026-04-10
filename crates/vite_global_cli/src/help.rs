@@ -451,6 +451,7 @@ pub fn top_level_help_doc() -> HelpDoc {
                 vec![
                     row("run", "Run tasks (also available as standalone `vpr`)"),
                     row("exec", "Execute a command from local node_modules/.bin"),
+                    row("node", "Run a Node.js file or start an interactive REPL"),
                     row("dlx", "Execute a package binary without installing it as a dependency"),
                     row("cache", "Manage the task cache"),
                 ],
@@ -897,6 +898,41 @@ fn delegated_help_doc(command: &str) -> Option<HelpDoc> {
             ],
             documentation_url: documentation_url_for_command_path(&["exec"]),
         }),
+        "node" => Some(HelpDoc {
+            usage: "vp node [FILE] [ARGS]...",
+            summary: vec![
+                "Run a Node.js file or start an interactive REPL.",
+                "Uses the project's managed Node.js runtime (version resolved from .node-version or package.json).",
+            ],
+            sections: vec![
+                section_rows(
+                    "Arguments",
+                    vec![
+                        row("[FILE]", "Path to a .js/.mjs/.cjs/.ts file (omit to start REPL)"),
+                        row("[ARGS]...", "Arguments forwarded to the Node.js process"),
+                    ],
+                ),
+                section_rows(
+                    "Options",
+                    vec![
+                        row("-e, --eval <CODE>", "Evaluate script and exit"),
+                        row("-p, --print <CODE>", "Evaluate script and print result"),
+                        row("--input-type <TYPE>", "Set input type (module or commonjs)"),
+                        row("-h, --help", "Print help"),
+                    ],
+                ),
+                section_lines(
+                    "Examples",
+                    vec![
+                        "  vp node                       # Start interactive REPL",
+                        "  vp node script.js             # Run a script",
+                        "  vp node script.js arg1 arg2   # Run with arguments",
+                        "  vp node -e 'console.log(42)'  # Evaluate expression",
+                    ],
+                ),
+            ],
+            documentation_url: documentation_url_for_command_path(&["node"]),
+        }),
         "cache" => Some(HelpDoc {
             usage: "vp cache <COMMAND>",
             summary: vec!["Manage the task cache."],
@@ -933,6 +969,7 @@ fn skip_clap_unified_help(command: &str) -> bool {
             | "pack"
             | "run"
             | "exec"
+            | "node"
             | "cache"
     )
 }

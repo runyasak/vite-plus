@@ -629,6 +629,14 @@ pub enum Commands {
         args: Vec<String>,
     },
 
+    /// Run a Node.js file or start an interactive REPL
+    #[command(disable_help_flag = true)]
+    Node {
+        /// Additional arguments
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        args: Vec<String>,
+    },
+
     /// Preview production build
     #[command(disable_help_flag = true)]
     Preview {
@@ -2046,6 +2054,14 @@ pub async fn run_command_with_options(
             }
             print_runtime_header(render_options.show_header);
             commands::delegate::execute(cwd, "exec", &args).await
+        }
+
+        Commands::Node { args } => {
+            if help::maybe_print_unified_delegate_help("node", &args, render_options.show_header) {
+                return Ok(ExitStatus::default());
+            }
+            let exit_code = crate::shim::dispatch("node", &args).await;
+            Ok(exit_status(exit_code))
         }
 
         Commands::Preview { args } => {
